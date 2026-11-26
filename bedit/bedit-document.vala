@@ -836,6 +836,42 @@ public sealed class Bedit.Document : Gtk.Widget {
         }
     }
 
+    public void
+    duplicate() {
+        bool has_selection = true;
+        bool eof = false;
+
+        Gtk.TextIter start;
+        Gtk.TextIter end;
+        if (!this.source_buffer.get_selection_bounds(out start, out end)) {
+            var cursor = this.source_buffer.get_insert();
+            this.source_buffer.get_iter_at_mark(out start, cursor);
+            end = start;
+            start.set_line_offset(0);
+            eof = !end.forward_lines(1);
+            has_selection = false;
+        }
+        start.order(ref end);
+
+
+        var text = this.source_buffer.get_slice(start, end, true);
+        var end_offset = end.get_offset();
+
+        this.source_buffer.begin_user_action();
+        if (eof) {
+            this.source_buffer.insert_interactive(ref end, "\n", -1, true);
+        }
+        this.source_buffer.insert_interactive(ref end, text, -1, true);
+        this.source_buffer.end_user_action();
+
+        if (has_selection) {
+            this.source_buffer.get_iter_at_offset(out start, end_offset);
+            this.source_buffer.select_range(start, end);
+        }
+
+        this.source_view.scroll_mark_onscreen(this.source_buffer.get_insert());
+    }
+
     private void
     editing_init() {
         this.source_buffer.notify["can-undo"].connect((sb, pspec) => {

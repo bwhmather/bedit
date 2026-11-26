@@ -385,7 +385,11 @@ public sealed class Bedit.Window : Gtk.ApplicationWindow {
     }
 
     private void
-    action_doc_duplicate_line() {
+    action_doc_duplicate() {
+        return_if_fail(this.active_document != null);
+        return_if_fail(!this.active_document.busy);
+
+        this.active_document.duplicate();
     }
 
     /* --- Focus ------------------------------------------------------------ */
@@ -413,7 +417,7 @@ public sealed class Bedit.Window : Gtk.ApplicationWindow {
         {"sort-lines", action_doc_sort_lines},
         {"join-lines", action_doc_join_lines},
         {"delete", action_doc_delete_line},
-        {"duplicate", action_doc_duplicate_line},
+        {"duplicate", action_doc_duplicate},
         {"focus", action_doc_focus}
     };
 
